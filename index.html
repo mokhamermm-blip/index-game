@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Car Drag Game</title>
+
+<style>
+
+body{
+margin:0;
+background:#111;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+
+button{
+padding:12px;
+font-size:18px;
+margin:10px;
+}
+
+canvas{
+background:#222;
+display:none;
+margin:auto;
+border:3px solid white;
+touch-action:none;
+}
+
+#gameOverScreen{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.8);
+display:none;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+}
+
+</style>
+</head>
+
+<body>
+
+<h2>🚗 Car Game</h2>
+
+<div>
+Coins: <span id="coins">0</span> |
+Score: <span id="score">0</span> |
+Level: <span id="level">1</span>
+</div>
+
+<button onclick="startGame()">Start Game</button>
+
+<br><br>
+
+<canvas id="game" width="400" height="600"></canvas>
+
+<div id="gameOverScreen">
+
+<h1>💥 GAME OVER</h1>
+
+<button onclick="revive()">📺 Revive (Watch Ad)</button>
+
+<button onclick="restart()">🔄 Restart</button>
+
+</div>
+
+<script>
+
+let canvas=document.getElementById("game")
+let ctx=canvas.getContext("2d")
+
+let car={
+x:180,
+y:450
+}
+
+let pipes=[]
+
+let coins=0
+let score=0
+let level=1
+
+let speed=4
+let gap=150
+
+let gameRunning=false
+
+function startGame(){
+
+canvas.style.display="block"
+
+gameRunning=true
+
+gameLoop()
+
+}
+
+function gameLoop(){
+
+if(!gameRunning)return
+
+ctx.clearRect(0,0,400,600)
+
+/* car */
+
+ctx.fillStyle="red"
+ctx.fillRect(car.x,car.y,40,40)
+
+/* pipes */
+
+pipes.forEach(p=>{
+
+p.y+=speed
+
+ctx.fillStyle="green"
+
+ctx.fillRect(p.x,0,50,p.gap)
+
+ctx.fillRect(p.x,p.gap+gap,50,600)
+
+/* collision */
+
+if(car.x < p.x+50 &&
+car.x+40 > p.x){
+
+if(car.y < p.gap ||
+car.y+40 > p.gap+gap){
+
+gameOver()
+
+}
+
+}
+
+/* passed */
+
+if(p.y>600){
+
+score++
+coins++
+
+document.getElementById("score").innerText=score
+document.getElementById("coins").innerText=coins
+
+}
+
+})
+
+/* generate pipes */
+
+if(Math.random()<0.03){
+
+pipes.push({
+x:Math.random()*350,
+y:-100,
+gap:Math.random()*400
+})
+
+}
+
+requestAnimationFrame(gameLoop)
+
+}
+
+/* touch control */
+
+canvas.addEventListener("touchmove",function(e){
+
+let rect=canvas.getBoundingClientRect()
+
+car.x=e.touches[0].clientX-rect.left-20
+car.y=e.touches[0].clientY-rect.top-20
+
+})
+
+canvas.addEventListener("mousemove",function(e){
+
+car.x=e.offsetX-20
+car.y=e.offsetY-20
+
+})
+
+/* game over */
+
+function gameOver(){
+
+gameRunning=false
+
+document.getElementById("gameOverScreen").style.display="flex"
+
+}
+
+/* revive */
+
+function revive(){
+
+alert("📺 تم مشاهدة الإعلان")
+
+document.getElementById("gameOverScreen").style.display="none"
+
+gameRunning=true
+
+gameLoop()
+
+}
+
+/* restart */
+
+function restart(){
+
+location.reload()
+
+}
+
+</script>
+
+</body>
+</html>
